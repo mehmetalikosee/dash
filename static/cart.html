@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart — Dash</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">dash<span>.</span></a>
+    <div class="nav-links">
+      <a href="/store">Store</a>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/store?category=Clothing">Clothing</a>
+      <a href="/store?category=Home+%26+Kitchen">Home</a>
+      <a href="/demo" style="color:var(--accent)">Demo</a>
+    </div>
+  </div>
+</nav>
+
+<div class="cart-layout" style="padding-top:72px">
+  <div>
+    <h1 style="font-size:32px;font-weight:700;letter-spacing:-0.03em;margin-bottom:24px">Your Cart</h1>
+    <div class="cart-items" id="cart-items">
+      <div style="text-align:center;padding:60px;color:var(--text-tertiary)">Loading...</div>
+    </div>
+  </div>
+  <div class="cart-summary" id="cart-summary" style="display:none">
+    <h2>Summary</h2>
+    <div class="cart-summary-row"><span>Subtotal</span><span id="sum-subtotal">$0.00</span></div>
+    <div class="cart-summary-row"><span>Tax (8%)</span><span id="sum-tax">$0.00</span></div>
+    <div class="cart-summary-row"><span>Shipping</span><span id="sum-shipping">$0.00</span></div>
+    <div class="cart-summary-row total"><span>Total</span><span id="sum-total">$0.00</span></div>
+    <p style="font-size:12px;color:var(--text-tertiary);margin-top:8px">Free shipping on orders over $50</p>
+    <button class="btn btn-primary" onclick="doCheckout()">Place Order</button>
+    <a href="/store" class="btn btn-secondary" style="text-align:center;width:100%;margin-top:8px">Continue Shopping</a>
+  </div>
+</div>
+
+<div id="checkout-success" style="display:none;max-width:600px;margin:120px auto;text-align:center;padding:24px">
+  <div style="font-size:64px;margin-bottom:16px">✓</div>
+  <h1 style="font-size:36px;font-weight:700;letter-spacing:-0.03em;margin-bottom:12px">Order Placed!</h1>
+  <p style="font-size:17px;color:var(--text-secondary);margin-bottom:8px" id="success-msg"></p>
+  <p style="font-size:14px;color:var(--text-tertiary);margin-bottom:32px" id="success-sub"></p>
+  <div style="display:flex;gap:12px;justify-content:center">
+    <a href="/profile" class="btn btn-primary">View Orders</a>
+    <a href="/store" class="btn btn-secondary">Keep Shopping</a>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col"><h4>Shop</h4><a href="/store?category=Electronics">Electronics</a><a href="/store?category=Clothing">Clothing</a><a href="/store?category=Home+%26+Kitchen">Home & Kitchen</a></div>
+    <div class="footer-col"><h4>Support</h4><a href="#" onclick="toggleChat();return false">AI Assistant</a><a href="/demo">Test Dashboard</a></div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <a href="https://wa.me/971506086390" target="_blank">WhatsApp +971 50 608 63 90</a>
+      </div>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:memetali159@gmail.com">memetali159@gmail.com</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Dash. All rights reserved.</div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chat-panel"></div>
+
+<script src="/static/app.js"></script>
+<script>
+  async function loadCart() {
+    const token = localStorage.getItem('dash_token');
+    if (!token) { window.location = '/login'; return; }
+
+    const res = await fetch(`${API_BASE}/v1/cart?token=${token}`);
+    const data = await res.json();
+    const el = document.getElementById('cart-items');
+    const sum = document.getElementById('cart-summary');
+
+    if (!data.items.length) {
+      el.innerHTML = `<div style="text-align:center;padding:80px 24px"><div style="font-size:48px;margin-bottom:16px">🛒</div><h2 style="font-size:24px;font-weight:600;margin-bottom:8px">Your cart is empty</h2><p style="color:var(--text-secondary);margin-bottom:24px">Start adding products to see them here.</p><a href="/store" class="btn btn-primary">Browse Store</a></div>`;
+      sum.style.display = 'none';
+      return;
+    }
+
+    sum.style.display = 'block';
+    el.innerHTML = data.items.map(i => `
+      <div class="cart-item" id="ci-${i.id}">
+        <div class="cart-item-img">📦</div>
+        <div class="cart-item-info">
+          <div class="brand">${escapeHtml(i.brand)}</div>
+          <h3><a href="/product/${i.product_id}" style="color:inherit">${escapeHtml(i.name)}</a></h3>
+          ${i.selected_color || i.selected_size ? `<div class="variant">${i.selected_color || ''} ${i.selected_size || ''}</div>` : ''}
+        </div>
+        <div class="cart-qty">
+          <button onclick="updateQty(${i.id}, ${i.quantity - 1})">−</button>
+          <span>${i.quantity}</span>
+          <button onclick="updateQty(${i.id}, ${i.quantity + 1})">+</button>
+        </div>
+        <div class="cart-item-price">${formatPrice(i.line_total)}</div>
+        <button class="cart-remove" onclick="removeItem(${i.id})">✕</button>
+      </div>
+    `).join('');
+
+    document.getElementById('sum-subtotal').textContent = formatPrice(data.subtotal);
+    document.getElementById('sum-tax').textContent = formatPrice(data.tax);
+    document.getElementById('sum-shipping').textContent = data.shipping === 0 ? 'Free' : formatPrice(data.shipping);
+    document.getElementById('sum-total').textContent = formatPrice(data.total);
+  }
+
+  async function updateQty(id, qty) {
+    const token = localStorage.getItem('dash_token');
+    await fetch(`${API_BASE}/v1/cart/${id}?token=${token}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quantity: qty }),
+    });
+    loadCart();
+  }
+
+  async function removeItem(id) {
+    const token = localStorage.getItem('dash_token');
+    await fetch(`${API_BASE}/v1/cart/${id}?token=${token}`, { method: 'DELETE' });
+    loadCart();
+  }
+
+  async function doCheckout() {
+    const token = localStorage.getItem('dash_token');
+    const res = await fetch(`${API_BASE}/v1/cart/checkout?token=${token}`, { method: 'POST' });
+    const data = await res.json();
+    if (data.order_id) {
+      document.querySelector('.cart-layout').style.display = 'none';
+      const success = document.getElementById('checkout-success');
+      success.style.display = 'block';
+      document.getElementById('success-msg').textContent = `Order ${data.order_id} — ${formatPrice(data.total)}`;
+      document.getElementById('success-sub').textContent = 'You\'ll receive a confirmation shortly. Track your order in your profile.';
+      const badge = document.getElementById('cart-count');
+      if (badge) badge.style.display = 'none';
+    } else {
+      showToast(data.detail || 'Checkout failed');
+    }
+  }
+
+  loadCart();
+</script>
+</body>
+</html>

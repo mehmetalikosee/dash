@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product — Dash</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">dash<span>.</span></a>
+    <div class="nav-links">
+      <a href="/store">Store</a>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/store?category=Clothing">Clothing</a>
+      <a href="/store?category=Home+%26+Kitchen">Home</a>
+      <a href="/demo" style="color:var(--accent)">Demo</a>
+    </div>
+  </div>
+</nav>
+
+<div id="product-detail" class="product-detail"></div>
+
+<!-- REVIEWS -->
+<div class="section" id="reviews-section" style="display:none">
+  <div class="section-header" style="text-align:left">
+    <h2>Customer Reviews</h2>
+    <p id="reviews-summary"></p>
+  </div>
+  <div id="review-form-area"></div>
+  <div id="reviews-list"></div>
+</div>
+
+<!-- RELATED PRODUCTS -->
+<div class="section-dark">
+  <section class="section">
+    <div class="section-header">
+      <h2>You might also like</h2>
+    </div>
+    <div class="products-grid" id="related-grid"></div>
+    <div style="text-align:center;margin-top:24px">
+      <a href="#" class="btn btn-secondary btn-sm" id="compare-link" style="display:none">Compare with these →</a>
+    </div>
+  </section>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col"><h4>Shop</h4><a href="/store?category=Electronics">Electronics</a><a href="/store?category=Clothing">Clothing</a><a href="/store?category=Home+%26+Kitchen">Home & Kitchen</a><a href="/store?category=Sports+%26+Outdoors">Sports</a></div>
+    <div class="footer-col"><h4>Categories</h4><a href="/store?category=Beauty+%26+Personal+Care">Beauty</a><a href="/store?category=Books+%26+Media">Books</a><a href="/store?category=Toys+%26+Games">Toys & Games</a><a href="/store?category=Pet+Supplies">Pet Supplies</a></div>
+    <div class="footer-col"><h4>Support</h4><a href="#" onclick="toggleChat();return false">AI Assistant</a><a href="/demo">Test Dashboard</a><a href="#">Returns & Refunds</a></div>
+        <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <a href="https://wa.me/971506086390" target="_blank">WhatsApp +971 50 608 63 90</a>
+      </div>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:memetali159@gmail.com">memetali159@gmail.com</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Dash. All rights reserved.</div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chat-panel"></div>
+
+<script src="/static/app.js"></script>
+<script>
+  let currentProductId = '';
+  let selectedColor = '';
+  let selectedSize = '';
+
+  async function loadProduct() {
+    const segments = window.location.pathname.split('/');
+    currentProductId = segments[segments.length - 1];
+    const p = await api(`/v1/products/${currentProductId}`);
+
+    if (p.error) {
+      document.getElementById('product-detail').innerHTML = '<div class="empty-state" style="padding-top:120px"><h2>Product not found</h2><p><a href="/store">Back to store</a></p></div>';
+      return;
+    }
+
+    document.title = `${p.name} — Dash`;
+    selectedColor = p.colors?.[0] || '';
+    selectedSize = p.sizes?.[0] || '';
+
+    const specs = [];
+    if (p.weight) specs.push({ label: 'Weight', value: `${p.weight} ${p.weight_unit}` });
+    if (p.length) specs.push({ label: 'Length', value: `${p.length} ${p.dimension_unit}` });
+    if (p.width) specs.push({ label: 'Width', value: `${p.width} ${p.dimension_unit}` });
+    if (p.height) specs.push({ label: 'Height', value: `${p.height} ${p.dimension_unit}` });
+    if (p.sku) specs.push({ label: 'SKU', value: p.sku });
+    if (p.materials?.length) specs.push({ label: 'Materials', value: p.materials.join(', ') });
+
+    const stars = '★'.repeat(Math.round(p.rating)) + '☆'.repeat(5 - Math.round(p.rating));
+
+    document.getElementById('product-detail').innerHTML = `
+      <div class="pd-gallery">
+        <div class="pd-gallery-placeholder">📦</div>
+      </div>
+      <div class="pd-info">
+        <div class="pd-breadcrumb">
+          <a href="/store">Store</a> › <a href="/store?category=${encodeURIComponent(p.category)}">${p.category}</a> › ${p.subcategory}
+        </div>
+        <div class="pd-brand">${p.brand}</div>
+        <h1 class="pd-name">${p.name}</h1>
+        <div class="pd-rating">
+          <span class="star">${stars}</span>
+          <span>${p.rating}/5</span>
+          <span style="color:var(--text-tertiary)">(${p.review_count.toLocaleString()} reviews)</span>
+        </div>
+        <div class="pd-price">
+          <span${p.sale_price ? ' class="sale"' : ''}>${formatPrice(p.sale_price || p.price)}</span>
+          ${p.sale_price ? `<span class="original">${formatPrice(p.price)}</span>` : ''}
+        </div>
+        <p class="pd-desc">${p.description}</p>
+
+        ${p.colors?.length ? `
+          <div class="pd-section">
+            <h4>Color</h4>
+            <div class="pd-colors">
+              ${p.colors.map((c, i) => `<button class="pd-color-chip ${i === 0 ? 'active' : ''}" onclick="selectColor(this, '${c}')">${c}</button>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${p.sizes?.length ? `
+          <div class="pd-section">
+            <h4>Size</h4>
+            <div class="pd-sizes">
+              ${p.sizes.map((s, i) => `<button class="pd-size-chip ${i === 0 ? 'active' : ''}" onclick="selectSize(this, '${s}')">${s}</button>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="pd-actions">
+          <button class="btn btn-primary" onclick="addToCart('${p.product_id}', selectedColor, selectedSize)">Add to Bag</button>
+          <button class="btn btn-secondary btn-icon btn-fav" id="fav-btn" title="Favorite" onclick="toggleWishlist('${p.product_id}', this)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+          </button>
+        </div>
+
+        ${specs.length ? `
+          <dl class="pd-specs">
+            ${specs.map(s => `<div class="pd-spec"><dt>${s.label}</dt><dd>${s.value}</dd></div>`).join('')}
+          </dl>
+        ` : ''}
+
+        <div class="pd-shipping">
+          <span class="pd-shipping-icon">📦</span>
+          <div class="pd-shipping-info">
+            <h4>${p.is_free_shipping ? 'Free Shipping' : 'Standard Shipping'}</h4>
+            <p>Ships from ${p.ships_from} • Est. ${p.estimated_ship_days} business days</p>
+            <p style="margin-top:4px">${p.stock_quantity > 0 ? `<span style="color:#34c759;font-weight:600">In Stock</span> — ${p.stock_quantity} available` : '<span style="color:#ff3b30;font-weight:600">Out of Stock</span>'}</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Check wishlist status
+    const token = localStorage.getItem('dash_token');
+    if (token) {
+      try {
+        const wl = await fetch(`${API_BASE}/v1/wishlist/check/${currentProductId}?token=${token}`).then(r => r.json());
+        if (wl.in_wishlist) document.getElementById('fav-btn')?.classList.add('is-fav');
+      } catch {}
+    }
+
+    // Load reviews
+    loadReviews(currentProductId);
+
+    // Related products + comparison link
+    const related = await api(`/v1/products?category=${encodeURIComponent(p.category)}&limit=5`);
+    const filtered = related.products.filter(r => r.product_id !== p.product_id).slice(0, 4);
+    document.getElementById('related-grid').innerHTML = filtered.map(renderProductCard).join('');
+
+    if (filtered.length >= 1) {
+      const cmpIds = [currentProductId, ...filtered.slice(0, 2).map(r => r.product_id)].join(',');
+      const cmpLink = document.getElementById('compare-link');
+      cmpLink.href = `/compare?ids=${cmpIds}`;
+      cmpLink.style.display = 'inline-flex';
+    }
+  }
+
+  function selectColor(btn, color) {
+    selectedColor = color;
+    btn.parentElement.querySelectorAll('.pd-color-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function selectSize(btn, size) {
+    selectedSize = size;
+    btn.parentElement.querySelectorAll('.pd-size-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  async function loadReviews(productId) {
+    const data = await fetch(`${API_BASE}/v1/reviews/${productId}`).then(r => r.json());
+    const section = document.getElementById('reviews-section');
+    section.style.display = 'block';
+
+    document.getElementById('reviews-summary').textContent = data.total
+      ? `${data.total} reviews`
+      : 'No reviews yet — be the first!';
+
+    const token = localStorage.getItem('dash_token');
+    if (token) {
+      document.getElementById('review-form-area').innerHTML = `
+        <div class="review-form">
+          <h4 style="font-size:15px;font-weight:600;margin-bottom:12px">Write a Review</h4>
+          <div class="star-input" id="star-input">
+            ${[1,2,3,4,5].map(n => `<button onclick="setRating(${n})">★</button>`).join('')}
+          </div>
+          <input class="review-input" id="review-title" placeholder="Review title (optional)">
+          <textarea class="review-input" id="review-body" placeholder="Share your experience..." rows="3" style="resize:vertical"></textarea>
+          <button class="btn btn-primary btn-sm" onclick="submitReview()">Submit Review</button>
+        </div>
+      `;
+    }
+
+    const list = document.getElementById('reviews-list');
+    if (!data.reviews.length) {
+      list.innerHTML = '<p style="color:var(--text-tertiary);font-size:14px">No reviews yet.</p>';
+    } else {
+      list.innerHTML = data.reviews.map(r => `
+        <div class="review-card">
+          <div class="review-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+          ${r.title ? `<h4 style="font-size:15px;font-weight:600;margin:6px 0 4px">${escapeHtml(r.title)}</h4>` : ''}
+          <p style="font-size:14px;color:var(--text-secondary)">${escapeHtml(r.body)}</p>
+          <div class="review-author">${escapeHtml(r.author)} · ${new Date(r.date).toLocaleDateString()}</div>
+        </div>
+      `).join('');
+    }
+  }
+
+  let chosenRating = 0;
+  function setRating(n) {
+    chosenRating = n;
+    document.querySelectorAll('#star-input button').forEach((b, i) => {
+      b.classList.toggle('active', i < n);
+    });
+  }
+
+  async function submitReview() {
+    if (chosenRating < 1) { showToast('Please select a rating'); return; }
+    const token = localStorage.getItem('dash_token');
+    const res = await fetch(`${API_BASE}/v1/reviews?token=${token}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        product_id: currentProductId,
+        rating: chosenRating,
+        title: document.getElementById('review-title').value,
+        body: document.getElementById('review-body').value,
+      }),
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast('Review submitted!');
+      loadReviews(currentProductId);
+    } else {
+      showToast(data.detail || 'Failed to submit review');
+    }
+  }
+
+  loadProduct();
+</script>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dash — Premium E-Commerce</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">dash<span>.</span></a>
+    <div class="nav-links">
+      <a href="/store">Store</a>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/store?category=Clothing">Clothing</a>
+      <a href="/store?category=Home+%26+Kitchen">Home</a>
+      <a href="/demo" style="color:var(--accent)">Demo</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <h1>Shop smarter.<br><span class="gradient">Live better.</span></h1>
+  <p>250+ curated products across electronics, fashion, home, and more — with AI-powered support that actually helps.</p>
+  <div class="hero-actions">
+    <a href="/store" class="btn btn-primary">Browse the Store</a>
+    <button class="btn btn-secondary" onclick="toggleChat()">Talk to AI Assistant</button>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section">
+  <div class="section-header">
+    <h2>Explore by category</h2>
+    <p>Find exactly what you need.</p>
+  </div>
+  <div class="categories-grid" id="categories-grid"></div>
+</section>
+
+<!-- FEATURED PRODUCTS -->
+<div class="section-dark">
+  <section class="section">
+    <div class="section-header">
+      <h2>Top rated this week</h2>
+      <p>Our customers' favorites, handpicked for you.</p>
+    </div>
+    <div class="products-grid" id="featured-grid"></div>
+    <div style="text-align:center;margin-top:40px">
+      <a href="/store" class="btn btn-secondary">View all products →</a>
+    </div>
+  </section>
+</div>
+
+<!-- CTA -->
+<section class="section" style="text-align:center">
+  <div class="section-header">
+    <h2>Need help? Ask our AI.</h2>
+    <p>Track orders, find products, get refund status — all through a single conversation.</p>
+  </div>
+  <button class="btn btn-primary" onclick="toggleChat()">💬 Start a conversation</button>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/store?category=Clothing">Clothing</a>
+      <a href="/store?category=Home+%26+Kitchen">Home & Kitchen</a>
+      <a href="/store?category=Sports+%26+Outdoors">Sports</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <a href="/store?category=Beauty+%26+Personal+Care">Beauty</a>
+      <a href="/store?category=Books+%26+Media">Books</a>
+      <a href="/store?category=Toys+%26+Games">Toys & Games</a>
+      <a href="/store?category=Pet+Supplies">Pet Supplies</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#" onclick="toggleChat();return false">AI Assistant</a>
+      <a href="/demo">Test Dashboard</a>
+      <a href="#">Returns & Refunds</a>
+      <a href="#">Shipping Info</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <a href="https://wa.me/971506086390" target="_blank">WhatsApp +971 50 608 63 90</a>
+      </div>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:memetali159@gmail.com">memetali159@gmail.com</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Dash. All rights reserved.</div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chat-panel"></div>
+
+<script src="/static/app.js"></script>
+<script>
+  const CATEGORY_ICONS = {
+    'Electronics': '🖥️', 'Clothing': '👕', 'Home & Kitchen': '🏠',
+    'Sports & Outdoors': '⚽', 'Beauty & Personal Care': '✨',
+    'Books & Media': '📚', 'Toys & Games': '🎮',
+    'Health & Wellness': '💊', 'Pet Supplies': '🐾'
+  };
+
+  async function loadHome() {
+    const cats = await api('/v1/categories');
+    const grid = document.getElementById('categories-grid');
+    grid.innerHTML = cats.map(c => `
+      <a href="/store?category=${encodeURIComponent(c.name)}" class="category-card">
+        <span class="category-icon">${CATEGORY_ICONS[c.name] || '📦'}</span>
+        <h3>${c.name}</h3>
+        <p>${c.count} products</p>
+      </a>
+    `).join('');
+
+    const data = await api('/v1/products?sort=rating&limit=8');
+    document.getElementById('featured-grid').innerHTML = data.products.map(renderProductCard).join('');
+  }
+  loadHome();
+</script>
+
+</body>
+</html>

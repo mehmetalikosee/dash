@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare Products — Dash</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">dash<span>.</span></a>
+    <div class="nav-links">
+      <a href="/store">Store</a>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/store?category=Clothing">Clothing</a>
+      <a href="/store?category=Home+%26+Kitchen">Home</a>
+      <a href="/demo" style="color:var(--accent)">Demo</a>
+    </div>
+  </div>
+</nav>
+
+<section class="section" style="padding-top:100px">
+  <div class="section-header" style="text-align:left">
+    <h2>Compare Products</h2>
+    <p>Side-by-side comparison of specs, pricing, and features.</p>
+  </div>
+  <div style="overflow-x:auto">
+    <table class="compare-table" id="compare-table">
+      <tbody><tr><td colspan="5" style="text-align:center;padding:60px;color:var(--text-tertiary)">Loading...</td></tr></tbody>
+    </table>
+  </div>
+  <div style="text-align:center;margin-top:32px">
+    <a href="/store" class="btn btn-secondary">Back to Store</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col"><h4>Shop</h4><a href="/store?category=Electronics">Electronics</a><a href="/store?category=Clothing">Clothing</a></div>
+    <div class="footer-col"><h4>Support</h4><a href="#" onclick="toggleChat();return false">AI Assistant</a><a href="/demo">Test Dashboard</a></div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <a href="https://wa.me/971506086390" target="_blank">WhatsApp +971 50 608 63 90</a>
+      </div>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:memetali159@gmail.com">memetali159@gmail.com</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Dash. All rights reserved.</div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chat-panel"></div>
+
+<script src="/static/app.js"></script>
+<script>
+  async function loadComparison() {
+    const params = new URLSearchParams(window.location.search);
+    const ids = params.get('ids') || '';
+    if (!ids) {
+      document.getElementById('compare-table').innerHTML = '<tbody><tr><td style="text-align:center;padding:60px;color:var(--text-tertiary)">No products to compare. Go to a product page and click "Compare with these".</td></tr></tbody>';
+      return;
+    }
+
+    const data = await fetch(`${API_BASE}/v1/compare?ids=${ids}`).then(r => r.json());
+    const products = data.products;
+    if (!products.length) {
+      document.getElementById('compare-table').innerHTML = '<tbody><tr><td style="text-align:center;padding:60px;color:var(--text-tertiary)">Products not found.</td></tr></tbody>';
+      return;
+    }
+
+    const rows = [
+      { label: '', key: 'name', render: p => `<a href="/product/${p.product_id}" style="font-weight:600;font-size:15px">${p.name}</a>` },
+      { label: 'Brand', key: 'brand' },
+      { label: 'Price', key: 'price', render: p => p.sale_price ? `<span style="color:#ff3b30;font-weight:600">$${p.sale_price.toFixed(2)}</span> <span style="text-decoration:line-through;color:var(--text-tertiary)">$${p.price.toFixed(2)}</span>` : `<span style="font-weight:600">$${p.price.toFixed(2)}</span>` },
+      { label: 'Rating', key: 'rating', render: p => `<span class="star">★</span> ${p.rating}/5 (${p.review_count})` },
+      { label: 'Category', key: 'category' },
+      { label: 'Colors', key: 'colors', render: p => (p.colors || []).join(', ') || '—' },
+      { label: 'Materials', key: 'materials', render: p => (p.materials || []).join(', ') || '—' },
+      { label: 'Sizes', key: 'sizes', render: p => (p.sizes || []).join(', ') || '—' },
+      { label: 'Weight', key: 'weight', render: p => p.weight ? `${p.weight} ${p.weight_unit}` : '—' },
+      { label: 'Dimensions', key: '_dim', render: p => p.length ? `${p.length}×${p.width}×${p.height} ${p.dimension_unit}` : '—' },
+      { label: 'Stock', key: 'stock_quantity', render: p => p.stock_quantity > 0 ? `<span style="color:#34c759">In Stock (${p.stock_quantity})</span>` : '<span style="color:#ff3b30">Out of Stock</span>' },
+      { label: 'Shipping', key: '_ship', render: p => `${p.is_free_shipping ? 'Free' : 'Standard'} · ${p.estimated_ship_days} days` },
+      { label: '', key: '_action', render: p => `<button class="btn btn-primary btn-sm" onclick="addToCart('${p.product_id}')">Add to Bag</button>` },
+    ];
+
+    const headerRow = `<tr><th></th>${products.map(p => `<th style="font-size:12px">${p.product_id}</th>`).join('')}</tr>`;
+    const bodyRows = rows.map(row =>
+      `<tr><td>${row.label}</td>${products.map(p => `<td>${row.render ? row.render(p) : (p[row.key] || '—')}</td>`).join('')}</tr>`
+    ).join('');
+
+    document.getElementById('compare-table').innerHTML = `<thead>${headerRow}</thead><tbody>${bodyRows}</tbody>`;
+  }
+
+  loadComparison();
+</script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store — Dash</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">dash<span>.</span></a>
+    <div class="nav-links">
+      <a href="/store" class="active">Store</a>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/store?category=Clothing">Clothing</a>
+      <a href="/store?category=Home+%26+Kitchen">Home</a>
+      <a href="/demo" style="color:var(--accent)">Demo</a>
+    </div>
+  </div>
+</nav>
+
+<div class="store-layout" style="padding-top:72px">
+  <!-- SIDEBAR -->
+  <aside class="store-sidebar">
+    <div class="filter-group">
+      <h4>Category</h4>
+      <div id="cat-filters">
+        <button class="filter-btn active" data-cat="">All Products</button>
+      </div>
+    </div>
+    <div class="filter-group">
+      <h4>Sort By</h4>
+      <button class="filter-btn active" data-sort="rating">Top Rated</button>
+      <button class="filter-btn" data-sort="price_asc">Price: Low → High</button>
+      <button class="filter-btn" data-sort="price_desc">Price: High → Low</button>
+      <button class="filter-btn" data-sort="newest">Newest</button>
+      <button class="filter-btn" data-sort="name">Name A-Z</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+    <div class="store-header">
+      <div>
+        <h1 id="store-title">All Products</h1>
+        <span class="store-count" id="store-count"></span>
+      </div>
+      <div class="store-controls">
+        <div class="search-box autocomplete-wrapper">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" placeholder="Search products..." autocomplete="off">
+          <div class="autocomplete-list" id="ac-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="products-grid" id="products-grid"></div>
+
+    <div class="load-more" id="load-more" style="display:none">
+      <button class="btn btn-secondary" id="load-more-btn">Load more</button>
+    </div>
+  </main>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/store?category=Clothing">Clothing</a>
+      <a href="/store?category=Home+%26+Kitchen">Home & Kitchen</a>
+      <a href="/store?category=Sports+%26+Outdoors">Sports</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <a href="/store?category=Beauty+%26+Personal+Care">Beauty</a>
+      <a href="/store?category=Books+%26+Media">Books</a>
+      <a href="/store?category=Toys+%26+Games">Toys & Games</a>
+      <a href="/store?category=Pet+Supplies">Pet Supplies</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#" onclick="toggleChat();return false">AI Assistant</a>
+      <a href="/demo">Test Dashboard</a>
+      <a href="#">Returns & Refunds</a>
+      <a href="#">Shipping Info</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <a href="https://wa.me/971506086390" target="_blank">WhatsApp +971 50 608 63 90</a>
+      </div>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:memetali159@gmail.com">memetali159@gmail.com</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Dash. All rights reserved.</div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chat-panel"></div>
+
+<script src="/static/app.js"></script>
+<script>
+  let currentCat = '';
+  let currentSort = 'rating';
+  let currentQuery = '';
+  let currentPage = 1;
+  let totalPages = 1;
+
+  function getUrlParam(k) { return new URLSearchParams(window.location.search).get(k) || ''; }
+
+  async function loadCategories() {
+    const cats = await api('/v1/categories');
+    const container = document.getElementById('cat-filters');
+    container.innerHTML = `<button class="filter-btn ${!currentCat ? 'active' : ''}" data-cat="">All Products</button>`;
+    cats.forEach(c => {
+      container.innerHTML += `<button class="filter-btn ${currentCat === c.name ? 'active' : ''}" data-cat="${c.name}">${c.name} <span style="color:var(--text-tertiary)">${c.count}</span></button>`;
+    });
+
+    container.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentCat = btn.dataset.cat;
+        currentPage = 1;
+        container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('store-title').textContent = currentCat || 'All Products';
+        loadProducts();
+      });
+    });
+  }
+
+  async function loadProducts(append = false) {
+    const params = new URLSearchParams();
+    if (currentQuery) params.set('q', currentQuery);
+    if (currentCat) params.set('category', currentCat);
+    params.set('sort', currentSort);
+    params.set('page', currentPage);
+    params.set('limit', 20);
+
+    const data = await api(`/v1/products?${params}`);
+    totalPages = data.pages;
+
+    const grid = document.getElementById('products-grid');
+    const html = data.products.map(renderProductCard).join('');
+
+    if (append) grid.innerHTML += html;
+    else grid.innerHTML = html || '<div class="empty-state"><p>No products found. Try a different search.</p></div>';
+
+    document.getElementById('store-count').textContent = `${data.total} product${data.total !== 1 ? 's' : ''}`;
+    document.getElementById('load-more').style.display = currentPage < totalPages ? 'block' : 'none';
+  }
+
+  // Sort buttons
+  document.querySelectorAll('[data-sort]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentSort = btn.dataset.sort;
+      currentPage = 1;
+      document.querySelectorAll('[data-sort]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      loadProducts();
+    });
+  });
+
+  // Search
+  let searchTimeout;
+  document.getElementById('search-input').addEventListener('input', e => {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+      currentQuery = e.target.value;
+      currentPage = 1;
+      loadProducts();
+    }, 300);
+  });
+
+  // Load more
+  document.getElementById('load-more-btn').addEventListener('click', () => {
+    currentPage++;
+    loadProducts(true);
+  });
+
+  // Init
+  currentCat = getUrlParam('category');
+  if (currentCat) document.getElementById('store-title').textContent = currentCat;
+  loadCategories();
+  loadProducts();
+
+  // Autocomplete
+  const searchEl = document.getElementById('search-input');
+  const acList = document.getElementById('ac-list');
+  function handleSuggestion(text) {
+    searchEl.value = text;
+    currentQuery = text;
+    currentPage = 1;
+    loadProducts();
+  }
+  initAutocomplete(searchEl, acList);
+</script>
+
+</body>
+</html>

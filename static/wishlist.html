@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wishlist — Dash</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">dash<span>.</span></a>
+    <div class="nav-links">
+      <a href="/store">Store</a>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/store?category=Clothing">Clothing</a>
+      <a href="/store?category=Home+%26+Kitchen">Home</a>
+      <a href="/demo" style="color:var(--accent)">Demo</a>
+    </div>
+  </div>
+</nav>
+
+<section class="section" style="padding-top:100px">
+  <div class="section-header" style="text-align:left">
+    <h2>Your Wishlist</h2>
+    <p id="wishlist-count"></p>
+  </div>
+  <div class="wishlist-grid" id="wishlist-grid">
+    <div style="text-align:center;padding:60px;color:var(--text-tertiary);grid-column:1/-1">Loading...</div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col"><h4>Shop</h4><a href="/store?category=Electronics">Electronics</a><a href="/store?category=Clothing">Clothing</a></div>
+    <div class="footer-col"><h4>Support</h4><a href="#" onclick="toggleChat();return false">AI Assistant</a><a href="/demo">Test Dashboard</a></div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <a href="https://wa.me/971506086390" target="_blank">WhatsApp +971 50 608 63 90</a>
+      </div>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:memetali159@gmail.com">memetali159@gmail.com</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Dash. All rights reserved.</div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chat-panel"></div>
+
+<script src="/static/app.js"></script>
+<script>
+  async function loadWishlist() {
+    const token = localStorage.getItem('dash_token');
+    if (!token) { window.location = '/login'; return; }
+    const data = await fetch(`${API_BASE}/v1/wishlist?token=${token}`).then(r => r.json());
+    const grid = document.getElementById('wishlist-grid');
+    document.getElementById('wishlist-count').textContent = `${data.items.length} saved items`;
+
+    if (!data.items.length) {
+      grid.innerHTML = `<div style="text-align:center;padding:80px;grid-column:1/-1"><div style="font-size:48px;margin-bottom:16px">♡</div><h3 style="font-weight:600;margin-bottom:8px">Nothing saved yet</h3><p style="color:var(--text-secondary);margin-bottom:24px">Browse the store and tap the heart to save items here.</p><a href="/store" class="btn btn-primary">Browse Store</a></div>`;
+      return;
+    }
+
+    grid.innerHTML = data.items.map(w => `
+      <div class="wishlist-card" id="wl-${w.product_id}">
+        <button class="wishlist-remove" onclick="removeWl('${w.product_id}')">✕</button>
+        <a href="/product/${w.product_id}" style="color:inherit">
+          <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-tertiary);margin-bottom:4px">${w.brand}</div>
+          <h3 style="font-size:16px;font-weight:600;margin-bottom:8px">${escapeHtml(w.name)}</h3>
+          <div style="font-size:17px;font-weight:600">${formatPrice(w.sale_price || w.price)}${w.sale_price ? ` <span style="font-size:14px;text-decoration:line-through;color:var(--text-tertiary)">${formatPrice(w.price)}</span>` : ''}</div>
+          <div style="font-size:12px;color:var(--text-tertiary);margin-top:6px"><span class="star">★</span> ${w.rating} · ${w.in_stock ? '<span style="color:#34c759">In Stock</span>' : '<span style="color:#ff3b30">Out of Stock</span>'}</div>
+        </a>
+        <button class="btn btn-primary btn-sm" style="width:100%;margin-top:12px;justify-content:center" onclick="addToCart('${w.product_id}')">Add to Bag</button>
+      </div>
+    `).join('');
+  }
+
+  async function removeWl(pid) {
+    const token = localStorage.getItem('dash_token');
+    await fetch(`${API_BASE}/v1/wishlist/${pid}?token=${token}`, { method: 'DELETE' });
+    document.getElementById(`wl-${pid}`)?.remove();
+    showToast('Removed from wishlist');
+  }
+
+  loadWishlist();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Environment
+.env
+
+# Logs
+logs/
+*.log
+
+# Database
+*.db
+data/*.db
+
+# ChromaDB
+chroma_data/
+data/chromadb/
+
+# IDE
+.vscode/
+.idea/
+.cursorrules
+.cursor/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+tests/evals/eval_results.json

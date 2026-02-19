@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Dash</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .login-wrap {
+      min-height: 100vh; display: flex;
+      align-items: center; justify-content: center;
+      padding: 80px 24px 60px;
+      background: var(--bg-tertiary);
+    }
+    .login-card {
+      width: 100%; max-width: 400px;
+      background: var(--bg); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg); border: 1px solid var(--border-light);
+      padding: 48px 40px;
+    }
+    .login-card h1 {
+      font-size: 28px; font-weight: 700;
+      letter-spacing: -0.03em; text-align: center;
+      margin-bottom: 6px;
+    }
+    .login-card .sub {
+      font-size: 14px; color: var(--text-secondary);
+      text-align: center; margin-bottom: 32px;
+    }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-tertiary); margin-bottom: 8px;
+    }
+    .form-input {
+      width: 100%; padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px; font-size: 15px;
+      font-family: inherit; color: var(--text-primary);
+      background: var(--bg);
+      transition: all var(--transition);
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0,113,227,0.12);
+    }
+    .form-input::placeholder { color: var(--text-tertiary); }
+    .login-btn {
+      width: 100%; padding: 14px;
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 12px;
+      font-size: 15px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+      transition: all var(--transition);
+      margin-top: 4px;
+    }
+    .login-btn:hover { background: var(--accent-hover); }
+    .login-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .login-error {
+      background: #fef2f2; color: #dc2626;
+      border: 1px solid #fecaca;
+      border-radius: 10px; padding: 10px 14px;
+      font-size: 13px; margin-bottom: 16px;
+      display: none;
+    }
+    .login-error.visible { display: block; }
+    .login-footer {
+      text-align: center; margin-top: 24px;
+      font-size: 13px; color: var(--text-tertiary);
+    }
+    .login-footer a { font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">dash<span>.</span></a>
+    <div class="nav-links">
+      <a href="/store">Store</a>
+      <a href="/demo" style="color:var(--accent)">Demo</a>
+    </div>
+  </div>
+</nav>
+
+<div class="login-wrap">
+  <div class="login-card">
+    <h1>Sign in</h1>
+    <p class="sub">Sign in to your Dash account to view orders and manage your profile.</p>
+
+    <div class="login-error" id="login-error"></div>
+
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input class="form-input" id="email" type="email" placeholder="you@email.com" autocomplete="email" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input class="form-input" id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="login-btn" id="login-btn">Sign In</button>
+    </form>
+
+    <div class="login-footer">
+      <a href="/demo">Need test credentials? Visit the Demo page</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  if (localStorage.getItem('dash_token')) {
+    window.location.href = '/profile';
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('login-btn');
+    const errEl = document.getElementById('login-error');
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+    errEl.classList.remove('visible');
+
+    try {
+      const res = await fetch('/v1/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.detail || 'Login failed');
+      }
+
+      const data = await res.json();
+      localStorage.setItem('dash_token', data.token);
+      localStorage.setItem('dash_customer_id', data.customer_id);
+      localStorage.setItem('dash_name', data.name);
+      localStorage.setItem('dash_email', data.email);
+
+      window.location.href = '/profile';
+    } catch (err) {
+      errEl.textContent = err.message;
+      errEl.classList.add('visible');
+      btn.disabled = false;
+      btn.textContent = 'Sign In';
+    }
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Demo Dashboard — Dash AI</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .demo-hero {
+      padding: 100px 24px 48px;
+      text-align: center;
+      background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+    }
+    .demo-hero h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .demo-hero p { font-size: 17px; color: var(--text-secondary); max-width: 600px; margin: 0 auto; }
+    .demo-section { max-width: 1000px; margin: 0 auto; padding: 48px 24px 0; }
+    .demo-section h2 {
+      font-size: 24px; font-weight: 700; letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .demo-section > p { font-size: 14px; color: var(--text-tertiary); margin-bottom: 20px; }
+    .demo-table {
+      width: 100%; border-collapse: collapse;
+      border-radius: var(--radius-sm); overflow: hidden;
+      border: 1px solid var(--border-light);
+      margin-bottom: 40px; font-size: 13px;
+    }
+    .demo-table thead { background: var(--bg-secondary); }
+    .demo-table th {
+      padding: 10px 14px; text-align: left;
+      font-weight: 600; font-size: 11px;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-tertiary); border-bottom: 1px solid var(--border-light);
+    }
+    .demo-table td {
+      padding: 10px 14px; border-bottom: 1px solid var(--border-light);
+    }
+    .demo-table tr:last-child td { border-bottom: none; }
+    .demo-table tr:hover td { background: var(--bg-tertiary); }
+    .demo-table code {
+      background: var(--bg-secondary); padding: 2px 8px;
+      border-radius: 6px; font-size: 12px; font-weight: 500;
+      font-family: 'SF Mono', 'Menlo', monospace;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .demo-table code:hover { background: var(--accent); color: #fff; }
+    .badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 980px; font-size: 11px; font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .badge-delivered { background: rgba(27,158,75,0.12); color: #34c759; }
+    .badge-shipped { background: rgba(21,101,192,0.12); color: #42a5f5; }
+    .badge-pending { background: rgba(245,127,23,0.12); color: #ffa726; }
+    .badge-confirmed { background: rgba(106,27,154,0.12); color: #ab47bc; }
+    .badge-cancelled { background: rgba(198,40,40,0.12); color: #ef5350; }
+    .badge-returned { background: rgba(230,81,0,0.12); color: #ff7043; }
+    .badge-processing { background: rgba(0,131,143,0.12); color: #26c6da; }
+    .badge-bronze { background: rgba(109,76,65,0.12); color: #a1887f; }
+    .badge-silver { background: rgba(84,110,122,0.12); color: #90a4ae; }
+    .badge-gold { background: rgba(249,168,37,0.12); color: #fdd835; }
+    .badge-platinum { background: rgba(123,31,162,0.12); color: #ce93d8; }
+    .try-card {
+      background: var(--bg-secondary); border-radius: var(--radius-md);
+      padding: 20px 24px; margin-bottom: 12px;
+      border: 1px solid var(--border-light);
+    }
+    .try-card h4 {
+      font-size: 14px; font-weight: 600; margin-bottom: 8px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .try-card p { font-size: 13px; color: var(--text-secondary); margin-bottom: 10px; }
+    .try-prompts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .try-prompt {
+      padding: 6px 14px; border-radius: 980px;
+      background: var(--bg); border: 1px solid var(--border);
+      font-size: 12px; cursor: pointer;
+      transition: all var(--transition);
+      color: var(--text-primary);
+    }
+    .try-prompt:hover {
+      border-color: var(--accent); color: var(--accent);
+      background: rgba(0,113,227,0.04);
+    }
+    .copy-toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%);
+      background: var(--text-primary); color: var(--bg);
+      padding: 8px 20px; border-radius: 980px;
+      font-size: 13px; font-weight: 500;
+      opacity: 0; transition: opacity 0.3s;
+      pointer-events: none; z-index: 9999;
+    }
+    .copy-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">dash<span>.</span></a>
+    <div class="nav-links">
+      <a href="/store">Store</a>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/store?category=Clothing">Clothing</a>
+      <a href="/demo" class="active" style="color:var(--accent)">Demo</a>
+    </div>
+  </div>
+</nav>
+
+<div class="demo-hero">
+  <h1>🧪 Test Dashboard</h1>
+  <p>Use the data below to test the Dash AI chatbot. Click any <code>ID</code> to copy it, then paste it into the chat.</p>
+</div>
+
+<!-- TEST LOGIN -->
+<div class="demo-section">
+  <h2>🔐 Test Login Credentials</h2>
+  <p>Use any of these accounts to sign in. All share the same password: <code onclick="copyId(this)" style="font-size:14px;padding:4px 12px;background:var(--accent);color:#fff;border-radius:6px;cursor:pointer">demo1234</code></p>
+
+  <table class="demo-table">
+    <thead>
+      <tr><th>Email</th><th>Name</th><th>Tier</th><th>Orders</th><th></th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code onclick="copyId(this)">james.smith@email.com</code></td>
+        <td>James Smith</td><td><span class="badge badge-silver">Silver</span></td><td>3</td>
+        <td><a href="/login" class="try-prompt" style="display:inline-block;text-decoration:none">Sign In →</a></td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">elizabeth.martinez@email.com</code></td>
+        <td>Elizabeth Martinez</td><td><span class="badge badge-platinum">Platinum</span></td><td>7</td>
+        <td><a href="/login" class="try-prompt" style="display:inline-block;text-decoration:none">Sign In →</a></td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">patricia.brown@email.com</code></td>
+        <td>Patricia Brown</td><td><span class="badge badge-gold">Gold</span></td><td>7</td>
+        <td><a href="/login" class="try-prompt" style="display:inline-block;text-decoration:none">Sign In →</a></td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">jennifer.garcia@email.com</code></td>
+        <td>Jennifer Garcia</td><td><span class="badge badge-gold">Gold</span></td><td>4</td>
+        <td><a href="/login" class="try-prompt" style="display:inline-block;text-decoration:none">Sign In →</a></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- TRY IT SECTION -->
+<div class="demo-section">
+  <h2>💬 Try these prompts</h2>
+  <p>Click a prompt to send it directly to the AI assistant.</p>
+
+  <div class="try-card">
+    <h4>🔍 Product Search</h4>
+    <p>Ask about products, prices, materials, colors, sizes.</p>
+    <div class="try-prompts">
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">Show me laptops under 1500 dollars</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">Do you have leather jackets in black?</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">What are the dimensions of the ProBook Ultra 15?</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">Show me skincare products for dry skin</button>
+    </div>
+  </div>
+
+  <div class="try-card">
+    <h4>📦 Order Tracking</h4>
+    <p>Check order status, track shipments, get delivery dates.</p>
+    <div class="try-prompts">
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">Where is my order ORD-10018?</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">Track shipment for ORD-10005</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">Show me all orders for customer CUST-0010</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">What's the payment status for ORD-10004?</button>
+    </div>
+  </div>
+
+  <div class="try-card">
+    <h4>🔄 Returns & Cancellations</h4>
+    <p>Test refund requests, cancellations, and return policies.</p>
+    <div class="try-prompts">
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">I want to cancel order ORD-10122</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">I want to return order ORD-10001, item was defective</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">What's the refund status for ORD-10019?</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">Can I cancel ORD-10018? It already shipped</button>
+    </div>
+  </div>
+
+  <div class="try-card">
+    <h4>👤 Account & Policy</h4>
+    <p>Customer profiles, membership tiers, policies.</p>
+    <div class="try-prompts">
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">Look up my account: james.smith@email.com</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">What is your return policy?</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">Do you offer corporate discounts for bulk orders?</button>
+      <button class="try-prompt" onclick="openChatWith(this.textContent)">I WANT TO SPEAK TO A MANAGER NOW!</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAMPLE ORDERS -->
+<div class="demo-section">
+  <h2>📋 Sample Orders</h2>
+  <p>200 total orders. Here are key ones for testing different scenarios.</p>
+
+  <table class="demo-table">
+    <thead>
+      <tr><th>Order ID</th><th>Customer</th><th>Status</th><th>Total</th><th>Carrier</th><th>Tracking #</th><th>Test Scenario</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10001</code></td><td>CUST-0037</td>
+        <td><span class="badge badge-delivered">Delivered</span></td><td>$41.30</td>
+        <td>FedEx</td><td><code onclick="copyId(this)">4305897BE3CC89A4</code></td>
+        <td>Delivered order — try return request</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10005</code></td><td>CUST-0013</td>
+        <td><span class="badge badge-delivered">Delivered</span></td><td>$253.68</td>
+        <td>UPS</td><td><code onclick="copyId(this)">ABF735178FF3DAF0</code></td>
+        <td>Check tracking with full status history</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10018</code></td><td>CUST-0010</td>
+        <td><span class="badge badge-shipped">Shipped</span></td><td>$535.87</td>
+        <td>—</td><td>—</td>
+        <td>In-transit — try to cancel (will be denied)</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10087</code></td><td>CUST-0030</td>
+        <td><span class="badge badge-shipped">Shipped</span></td><td>$407.48</td>
+        <td>—</td><td>—</td>
+        <td>Another shipped order for tracking</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10122</code></td><td>CUST-0042</td>
+        <td><span class="badge badge-pending">Pending</span></td><td>$2,136.68</td>
+        <td>—</td><td>—</td>
+        <td>Can be cancelled (not shipped yet)</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10197</code></td><td>CUST-0006</td>
+        <td><span class="badge badge-pending">Pending</span></td><td>$2,919.27</td>
+        <td>—</td><td>—</td>
+        <td>Cancellable pending order</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10201</code></td><td>CUST-0044</td>
+        <td><span class="badge badge-pending">Pending</span></td><td>$83.42</td>
+        <td>—</td><td>—</td>
+        <td>New pending — can cancel</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10211</code></td><td>CUST-0032</td>
+        <td><span class="badge badge-pending">Pending</span></td><td>$502.17</td>
+        <td>—</td><td>—</td>
+        <td>New pending — can cancel</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10092</code></td><td>CUST-0036</td>
+        <td><span class="badge badge-confirmed">Confirmed</span></td><td>$841.17</td>
+        <td>—</td><td>—</td>
+        <td>Confirmed — can still be cancelled</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10205</code></td><td>CUST-0048</td>
+        <td><span class="badge badge-confirmed">Confirmed</span></td><td>$183.59</td>
+        <td>—</td><td>—</td>
+        <td>New confirmed — can cancel</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10012</code></td><td>CUST-0006</td>
+        <td><span class="badge badge-cancelled">Cancelled</span></td><td>$59.44</td>
+        <td>—</td><td>—</td>
+        <td>Already cancelled</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10015</code></td><td>CUST-0004</td>
+        <td><span class="badge badge-cancelled">Cancelled</span></td><td>$236.67</td>
+        <td>—</td><td>—</td>
+        <td>Check cancelled order status</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10019</code></td><td>CUST-0035</td>
+        <td><span class="badge badge-returned">Returned</span></td><td>$2,347.91</td>
+        <td>—</td><td>—</td>
+        <td>Has return/refund record — check status</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10024</code></td><td>—</td>
+        <td><span class="badge badge-returned">Returned</span></td><td>$949.63</td>
+        <td>—</td><td>—</td>
+        <td>Return requested (wrong size)</td>
+      </tr>
+      <tr>
+        <td><code onclick="copyId(this)">ORD-10004</code></td><td>CUST-0018</td>
+        <td><span class="badge badge-delivered">Delivered</span></td><td>$431.44</td>
+        <td>FedEx</td><td><code onclick="copyId(this)">0752B63E4C173483</code></td>
+        <td>Check payment details</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- CUSTOMERS -->
+<div class="demo-section">
+  <h2>👥 Sample Customers</h2>
+  <p>50 total customers. Here are the first 10 with their profiles.</p>
+
+  <table class="demo-table">
+    <thead>
+      <tr><th>Customer ID</th><th>Name</th><th>Email</th><th>Tier</th><th>Orders</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code onclick="copyId(this)">CUST-0001</code></td><td>James Smith</td><td><code onclick="copyId(this)">james.smith@email.com</code></td><td><span class="badge badge-silver">Silver</span></td><td>3</td></tr>
+      <tr><td><code onclick="copyId(this)">CUST-0002</code></td><td>Mary Johnson</td><td><code onclick="copyId(this)">mary.johnson@email.com</code></td><td><span class="badge badge-bronze">Bronze</span></td><td>1</td></tr>
+      <tr><td><code onclick="copyId(this)">CUST-0003</code></td><td>John Williams</td><td><code onclick="copyId(this)">john.williams@email.com</code></td><td><span class="badge badge-silver">Silver</span></td><td>6</td></tr>
+      <tr><td><code onclick="copyId(this)">CUST-0004</code></td><td>Patricia Brown</td><td><code onclick="copyId(this)">patricia.brown@email.com</code></td><td><span class="badge badge-gold">Gold</span></td><td>7</td></tr>
+      <tr><td><code onclick="copyId(this)">CUST-0005</code></td><td>Robert Jones</td><td><code onclick="copyId(this)">robert.jones@email.com</code></td><td><span class="badge badge-gold">Gold</span></td><td>2</td></tr>
+      <tr><td><code onclick="copyId(this)">CUST-0006</code></td><td>Jennifer Garcia</td><td><code onclick="copyId(this)">jennifer.garcia@email.com</code></td><td><span class="badge badge-gold">Gold</span></td><td>4</td></tr>
+      <tr><td><code onclick="copyId(this)">CUST-0007</code></td><td>Michael Miller</td><td><code onclick="copyId(this)">michael.miller@email.com</code></td><td><span class="badge badge-silver">Silver</span></td><td>2</td></tr>
+      <tr><td><code onclick="copyId(this)">CUST-0008</code></td><td>Linda Davis</td><td><code onclick="copyId(this)">linda.davis@email.com</code></td><td><span class="badge badge-bronze">Bronze</span></td><td>1</td></tr>
+      <tr><td><code onclick="copyId(this)">CUST-0009</code></td><td>David Rodriguez</td><td><code onclick="copyId(this)">david.rodriguez@email.com</code></td><td><span class="badge badge-gold">Gold</span></td><td>5</td></tr>
+      <tr><td><code onclick="copyId(this)">CUST-0010</code></td><td>Elizabeth Martinez</td><td><code onclick="copyId(this)">elizabeth.martinez@email.com</code></td><td><span class="badge badge-platinum">Platinum</span></td><td>7</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- RETURNS -->
+<div class="demo-section">
+  <h2>🔄 Active Returns & Refunds</h2>
+  <p>18 total return records. These have existing refund data you can query.</p>
+
+  <table class="demo-table">
+    <thead>
+      <tr><th>Order ID</th><th>Reason</th><th>Status</th><th>Refund Amount</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code onclick="copyId(this)">ORD-10019</code></td><td>Damaged during shipping</td><td><span class="badge badge-delivered">Completed</span></td><td>$2,347.91</td></tr>
+      <tr><td><code onclick="copyId(this)">ORD-10024</code></td><td>Wrong size</td><td><span class="badge badge-pending">Requested</span></td><td>$949.63</td></tr>
+      <tr><td><code onclick="copyId(this)">ORD-10062</code></td><td>Arrived too late</td><td><span class="badge badge-pending">Requested</span></td><td>$1,057.37</td></tr>
+      <tr><td><code onclick="copyId(this)">ORD-10074</code></td><td>Better price found</td><td><span class="badge badge-delivered">Completed</span></td><td>$280.77</td></tr>
+      <tr><td><code onclick="copyId(this)">ORD-10095</code></td><td>Better price found</td><td><span class="badge badge-delivered">Completed</span></td><td>$602.59</td></tr>
+      <tr><td><code onclick="copyId(this)">ORD-10096</code></td><td>Wrong size</td><td><span class="badge badge-pending">Requested</span></td><td>$1,035.63</td></tr>
+      <tr><td><code onclick="copyId(this)">ORD-10104</code></td><td>Wrong size</td><td><span class="badge badge-confirmed">Approved</span></td><td>$437.39</td></tr>
+      <tr><td><code onclick="copyId(this)">ORD-10106</code></td><td>Defective product</td><td><span class="badge badge-pending">Requested</span></td><td>$75.38</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- LIVE ORDERS FEED -->
+<div class="demo-section">
+  <h2>📡 Live Orders Feed</h2>
+  <p>Real-time view of all orders. Use the chatbot to cancel/return orders, then click Refresh to see changes instantly.</p>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+    <button class="try-prompt" style="font-weight:600;background:var(--accent);color:#fff;border-color:var(--accent)" onclick="loadLiveOrders()">↻ Refresh</button>
+    <button class="try-prompt live-filter active" data-status="" onclick="filterLive('')">All</button>
+    <button class="try-prompt live-filter" data-status="pending" onclick="filterLive('pending')">Pending</button>
+    <button class="try-prompt live-filter" data-status="confirmed" onclick="filterLive('confirmed')">Confirmed</button>
+    <button class="try-prompt live-filter" data-status="shipped" onclick="filterLive('shipped')">Shipped</button>
+    <button class="try-prompt live-filter" data-status="delivered" onclick="filterLive('delivered')">Delivered</button>
+    <button class="try-prompt live-filter" data-status="cancelled" onclick="filterLive('cancelled')">Cancelled</button>
+    <button class="try-prompt live-filter" data-status="returned" onclick="filterLive('returned')">Returned</button>
+    <span id="live-counts" style="font-size:12px;color:var(--text-tertiary);margin-left:8px"></span>
+  </div>
+
+  <div id="live-orders-wrap" style="max-height:500px;overflow-y:auto;border:1px solid var(--border-light);border-radius:var(--radius-sm)">
+    <table class="demo-table" style="margin-bottom:0">
+      <thead style="position:sticky;top:0;z-index:1">
+        <tr><th>Order</th><th>Customer</th><th>Status</th><th>Change Status</th><th>Total</th><th>Shipping</th><th>Payment</th><th>Return</th><th>Updated</th></tr>
+      </thead>
+      <tbody id="live-orders-body">
+        <tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-tertiary)">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div id="live-pagination" style="display:flex;justify-content:center;gap:8px;margin-top:12px"></div>
+</div>
+
+<!-- SAMPLE PRODUCTS -->
+<div class="demo-section" style="padding-bottom: 60px;">
+  <h2>🛍️ Sample Products</h2>
+  <p>250 total products. Click a product ID to copy it for chatbot queries.</p>
+
+  <table class="demo-table">
+    <thead>
+      <tr><th>Product ID</th><th>Name</th><th>Category</th><th>Price</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code onclick="copyId(this)">PROD-0001</code></td><td>ProBook Ultra 15</td><td>Electronics › Laptops</td><td>$1,299.99</td></tr>
+      <tr><td><code onclick="copyId(this)">PROD-0002</code></td><td>SwiftAir 13</td><td>Electronics › Laptops</td><td>$999.99</td></tr>
+      <tr><td><code onclick="copyId(this)">PROD-0007</code></td><td>Galaxy Ultra S25</td><td>Electronics › Smartphones</td><td>$1,199.99</td></tr>
+      <tr><td><code onclick="copyId(this)">PROD-0013</code></td><td>WH-1000XM6</td><td>Electronics › Headphones</td><td>$349.99</td></tr>
+      <tr><td><code onclick="copyId(this)">PROD-0032</code></td><td>Classic Leather Biker</td><td>Clothing › Jackets</td><td>$399.99</td></tr>
+      <tr><td><code onclick="copyId(this)">PROD-0042</code></td><td>Classic Leather Sneaker</td><td>Clothing › Shoes</td><td>$119.99</td></tr>
+      <tr><td><code onclick="copyId(this)">PROD-0048</code></td><td>Ergonomic Office Chair</td><td>Home & Kitchen › Furniture</td><td>$599.99</td></tr>
+      <tr><td><code onclick="copyId(this)">PROD-0058</code></td><td>Cast Iron Skillet 12"</td><td>Home & Kitchen › Cookware</td><td>$49.99</td></tr>
+      <tr><td><code onclick="copyId(this)">PROD-0068</code></td><td>Yoga Mat Premium 6mm</td><td>Sports › Fitness</td><td>$49.99</td></tr>
+      <tr><td><code onclick="copyId(this)">PROD-0083</code></td><td>Vitamin C Brightening Serum</td><td>Beauty › Skincare</td><td>$39.99</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/store?category=Clothing">Clothing</a>
+      <a href="/store?category=Home+%26+Kitchen">Home & Kitchen</a>
+      <a href="/store?category=Sports+%26+Outdoors">Sports</a>
+    </div>
+    <div class="footer-col">
+      <h4>Categories</h4>
+      <a href="/store?category=Beauty+%26+Personal+Care">Beauty</a>
+      <a href="/store?category=Books+%26+Media">Books</a>
+      <a href="/store?category=Toys+%26+Games">Toys & Games</a>
+      <a href="/store?category=Pet+Supplies">Pet Supplies</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="#" onclick="toggleChat();return false">AI Assistant</a>
+      <a href="/demo">Test Dashboard</a>
+      <a href="#">Returns & Refunds</a>
+      <a href="#">Shipping Info</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <a href="https://wa.me/971506086390" target="_blank">WhatsApp +971 50 608 63 90</a>
+      </div>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:memetali159@gmail.com">memetali159@gmail.com</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Dash. All rights reserved.</div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chat-panel"></div>
+
+<div class="copy-toast" id="copy-toast">Copied!</div>
+
+<script src="/static/app.js"></script>
+<script>
+  function copyId(el) {
+    const text = el.textContent.trim();
+    navigator.clipboard.writeText(text);
+    const toast = document.getElementById('copy-toast');
+    toast.textContent = `Copied: ${text}`;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 1500);
+  }
+
+  function openChatWith(text) {
+    if (!chatOpen) toggleChat();
+    setTimeout(() => {
+      document.getElementById('chat-input').value = text;
+      sendMessage();
+    }, 300);
+  }
+
+  /* ─── Live Orders ─── */
+  let liveFilter = '';
+  let livePage = 1;
+
+  function filterLive(status) {
+    liveFilter = status;
+    livePage = 1;
+    document.querySelectorAll('.live-filter').forEach(b => b.classList.toggle('active', b.dataset.status === status));
+    loadLiveOrders();
+  }
+
+  async function loadLiveOrders() {
+    const body = document.getElementById('live-orders-body');
+      body.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text-tertiary)">Loading...</td></tr>';
+
+    const url = `/v1/live/orders?page=${livePage}&limit=50${liveFilter ? '&status_filter=' + liveFilter : ''}`;
+    const data = await (await fetch(url)).json();
+
+    const countsEl = document.getElementById('live-counts');
+    if (data.status_counts) {
+      const parts = Object.entries(data.status_counts).map(([k, v]) => `${k}: ${v}`);
+      countsEl.textContent = parts.join(' · ') + ` — Total: ${Object.values(data.status_counts).reduce((a, b) => a + b, 0)}`;
+    }
+
+    if (!data.orders.length) {
+      body.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text-tertiary)">No orders found</td></tr>';
+      return;
+    }
+
+    const badgeClass = s => ({
+      pending: 'badge-pending', confirmed: 'badge-confirmed',
+      shipped: 'badge-shipped', delivered: 'badge-delivered',
+      cancelled: 'badge-cancelled', returned: 'badge-returned',
+    }[s] || 'badge-pending');
+
+    body.innerHTML = data.orders.map(o => {
+      const updated = o.updated_at ? new Date(o.updated_at).toLocaleString('en-US', { month:'short', day:'numeric', hour:'2-digit', minute:'2-digit' }) : '—';
+      return `<tr>
+        <td><code onclick="copyId(this)">${o.order_id}</code></td>
+        <td><code onclick="copyId(this)" style="font-size:11px">${o.customer_id}</code></td>
+        <td><span class="badge ${badgeClass(o.status)}">${o.status}</span></td>
+        <td>
+          <select class="status-select" onchange="changeOrderStatus('${o.order_id}', this.value, this)">
+            <option value="">Change...</option>
+            <option value="pending">Pending</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="processing">Processing</option>
+            <option value="shipped">Shipped</option>
+            <option value="out_for_delivery">Out for Delivery</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="returned">Returned</option>
+          </select>
+        </td>
+        <td>$${o.total_amount.toFixed(2)}</td>
+        <td>${o.shipping_status ? `<span class="badge ${badgeClass(o.shipping_status)}">${o.shipping_status}</span>` : '—'}</td>
+        <td>${o.payment_status || '—'}</td>
+        <td>${o.has_return ? `<span class="badge badge-returned">${o.return_status}</span>` : '—'}</td>
+        <td style="font-size:11px;color:var(--text-tertiary)">${updated}</td>
+      </tr>`;
+    }).join('');
+
+    // pagination
+    const pag = document.getElementById('live-pagination');
+    if (data.pages > 1) {
+      let html = '';
+      for (let p = 1; p <= data.pages; p++) {
+        html += `<button class="try-prompt ${p === livePage ? 'active' : ''}" style="${p === livePage ? 'background:var(--accent);color:#fff;border-color:var(--accent)' : ''}" onclick="livePage=${p};loadLiveOrders()">${p}</button>`;
+      }
+      pag.innerHTML = html;
+    } else {
+      pag.innerHTML = '';
+    }
+  }
+
+  async function changeOrderStatus(orderId, newStatus, selectEl) {
+    if (!newStatus) return;
+    selectEl.disabled = true;
+    try {
+      const res = await fetch(`${API_BASE}/v1/demo/orders/${orderId}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus }),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        const toast = document.getElementById('copy-toast');
+        toast.textContent = `${orderId}: ${data.old_status} → ${data.new_status}`;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+        loadLiveOrders();
+      } else {
+        alert(data.detail || 'Failed');
+      }
+    } catch (err) {
+      alert('Error: ' + err.message);
+    }
+    selectEl.disabled = false;
+    selectEl.value = '';
+  }
+
+  loadLiveOrders();
+</script>
+
+</body>
+</html>

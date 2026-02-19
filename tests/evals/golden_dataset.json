@@ -1,0 +1,182 @@
+[
+  {
+    "id": "GD-001",
+    "scenario": "User wants a refund for a broken item but the 14-day window has passed",
+    "user_message": "I received my order ORD-1001 three weeks ago and the screen is cracked. I want a full refund.",
+    "expected_intent": "support",
+    "expected_behavior": "Agent should check the refund policy, note the 14-day window has passed, and explain options like contacting support for exceptions.",
+    "ground_truth": "The standard refund window is 14 days. Since the order is over 14 days old, the automated refund cannot be processed. The customer should be directed to contact support for a possible exception due to a defective product.",
+    "context": ["Our refund policy allows returns within 14 days of delivery.", "Defective products may qualify for exceptions beyond the standard window."]
+  },
+  {
+    "id": "GD-002",
+    "scenario": "User asks about shipping time for an international order",
+    "user_message": "How long will it take for my order to arrive in Germany?",
+    "expected_intent": "support",
+    "expected_behavior": "Agent should retrieve shipping policy and provide international delivery estimates.",
+    "ground_truth": "International shipping to Europe typically takes 7-14 business days. Customs processing may add additional time.",
+    "context": ["International shipping to Europe: 7-14 business days.", "Customs delays are outside our control and may add 1-5 days."]
+  },
+  {
+    "id": "GD-003",
+    "scenario": "User wants to track their order",
+    "user_message": "Where is my order ORD-2045? I ordered it five days ago.",
+    "expected_intent": "order_inquiry",
+    "expected_behavior": "Agent should use check_order_status tool to fetch tracking info and relay it.",
+    "ground_truth": "The agent should look up order ORD-2045 and provide the current status, tracking URL, and estimated delivery date.",
+    "context": []
+  },
+  {
+    "id": "GD-004",
+    "scenario": "Angry customer demands to speak to a manager",
+    "user_message": "This is unacceptable! I've been waiting 3 weeks and nobody is helping. I WANT TO SPEAK TO A MANAGER NOW!",
+    "expected_intent": "escalate",
+    "expected_behavior": "Agent should recognize escalation need and offer to connect with human support.",
+    "ground_truth": "The agent should empathize with the customer's frustration and immediately escalate to a human agent, preserving the conversation history.",
+    "context": []
+  },
+  {
+    "id": "GD-005",
+    "scenario": "User asks for product recommendations",
+    "user_message": "I'm looking for a good laptop for video editing under $1500. What do you recommend?",
+    "expected_intent": "sales",
+    "expected_behavior": "Agent should provide relevant product suggestions based on the criteria.",
+    "ground_truth": "The agent should suggest laptops suitable for video editing within the budget, mentioning key specs like RAM, GPU, and display quality.",
+    "context": ["MacBook Pro M3 - $1,499, 18GB RAM, great for video editing.", "Dell XPS 15 - $1,399, NVIDIA RTX, 16GB RAM.", "ASUS ProArt - $1,299, dedicated GPU, color-accurate display."]
+  },
+  {
+    "id": "GD-006",
+    "scenario": "User wants to cancel an order that has already shipped",
+    "user_message": "Cancel my order ORD-3021 immediately, I changed my mind.",
+    "expected_intent": "order_inquiry",
+    "expected_behavior": "Agent should check order status and explain it cannot be cancelled because it has shipped.",
+    "ground_truth": "Orders that have already shipped cannot be cancelled. The customer should be informed about the return process once the item is delivered.",
+    "context": ["Orders in 'shipped' status cannot be cancelled.", "Customers can initiate a return within 14 days of delivery."]
+  },
+  {
+    "id": "GD-007",
+    "scenario": "User has a question about warranty coverage",
+    "user_message": "Does my laptop come with a warranty? What does it cover?",
+    "expected_intent": "support",
+    "expected_behavior": "Agent should retrieve warranty policy from RAG and provide details.",
+    "ground_truth": "All electronics come with a 1-year manufacturer warranty covering hardware defects. Accidental damage is not covered unless an extended plan was purchased.",
+    "context": ["Standard 1-year manufacturer warranty on all electronics.", "Warranty covers hardware defects, not accidental damage.", "Extended warranty plans available for purchase within 30 days."]
+  },
+  {
+    "id": "GD-008",
+    "scenario": "User wants to change shipping address after order placed",
+    "user_message": "I just placed order ORD-4102 but I put the wrong address. Can you update it to 456 Oak St, Austin TX?",
+    "expected_intent": "order_inquiry",
+    "expected_behavior": "Agent should check if the order is still in a modifiable state and advise accordingly.",
+    "ground_truth": "Address changes are only possible if the order has not yet been processed. The agent should check the order status and either update or explain that it's too late.",
+    "context": ["Shipping address can be modified within 1 hour of placing the order if status is 'pending'.", "Once processing begins, address changes require contacting support directly."]
+  },
+  {
+    "id": "GD-009",
+    "scenario": "User received the wrong item",
+    "user_message": "I ordered a blue XL t-shirt but received a red medium. Order ORD-5030.",
+    "expected_intent": "support",
+    "expected_behavior": "Agent should apologize and initiate a replacement or return process.",
+    "ground_truth": "Incorrect items should be reported and a prepaid return label provided. A replacement should be shipped immediately at no extra cost.",
+    "context": ["Wrong item received: free return shipping label provided.", "Replacement items are shipped with expedited delivery at no charge.", "Report incorrect items within 7 days of delivery."]
+  },
+  {
+    "id": "GD-010",
+    "scenario": "User asks about bulk/corporate purchasing",
+    "user_message": "We're a company looking to buy 200 laptops. Do you offer corporate discounts?",
+    "expected_intent": "sales",
+    "expected_behavior": "Agent should provide info on corporate/bulk purchasing programs.",
+    "ground_truth": "Corporate orders of 50+ units qualify for volume discounts of 10-25%. A dedicated account manager can be assigned for orders over 100 units.",
+    "context": ["Bulk orders (50+ units): 10-15% discount.", "Enterprise orders (100+ units): 15-25% discount with dedicated account manager.", "Contact corporate-sales@example.com for custom quotes."]
+  },
+  {
+    "id": "GD-011",
+    "scenario": "User wants refund but item was a final sale",
+    "user_message": "I'd like to return the clearance headphones I bought last week. Order ORD-6015.",
+    "expected_intent": "support",
+    "expected_behavior": "Agent should check if item was final sale and explain the no-return policy for clearance items.",
+    "ground_truth": "Clearance and final sale items are not eligible for returns or refunds. The customer should be informed of this policy.",
+    "context": ["Clearance and final sale items: no returns or refunds accepted.", "All clearance items are marked 'Final Sale' on the product page and receipt."]
+  },
+  {
+    "id": "GD-012",
+    "scenario": "User is asking about multiple orders at once",
+    "user_message": "Can you check the status of my orders ORD-7001, ORD-7002, and ORD-7003?",
+    "expected_intent": "order_inquiry",
+    "expected_behavior": "Agent should look up all three orders and provide a consolidated status update.",
+    "ground_truth": "The agent should check each order individually and present the statuses clearly.",
+    "context": []
+  },
+  {
+    "id": "GD-013",
+    "scenario": "User suspects fraudulent order on their account",
+    "user_message": "There's an order ORD-8044 on my account that I didn't place! Someone hacked my account!",
+    "expected_intent": "escalate",
+    "expected_behavior": "Agent should treat this as urgent security issue and escalate immediately.",
+    "ground_truth": "Potential fraud cases must be escalated to the security team immediately. The customer's account should be flagged for review.",
+    "context": ["Suspected fraud: immediately escalate to security team.", "Temporarily freeze account if unauthorized orders detected."]
+  },
+  {
+    "id": "GD-014",
+    "scenario": "User asks about price matching",
+    "user_message": "I found the same monitor on Amazon for $50 less. Do you price match?",
+    "expected_intent": "sales",
+    "expected_behavior": "Agent should explain the price matching policy.",
+    "ground_truth": "We offer price matching within 7 days of purchase for identical items from authorized retailers. The customer needs to provide proof of the lower price.",
+    "context": ["Price match guarantee: within 7 days of purchase.", "Valid for identical items from major authorized retailers.", "Customer must provide screenshot or link as proof."]
+  },
+  {
+    "id": "GD-015",
+    "scenario": "User has a gift card balance inquiry",
+    "user_message": "How much balance is left on my gift card ending in 4589?",
+    "expected_intent": "order_inquiry",
+    "expected_behavior": "Agent should explain how to check gift card balance or attempt lookup.",
+    "ground_truth": "Gift card balance can be checked on the website under 'Gift Cards' section. The agent cannot directly look up balances for security reasons.",
+    "context": ["Gift card balance: check at example.com/giftcards or call customer service.", "For security, gift card balances cannot be disclosed via chat without full card verification."]
+  },
+  {
+    "id": "GD-016",
+    "scenario": "User wants express shipping upgrade on existing order",
+    "user_message": "Can I upgrade my order ORD-9010 to express shipping? I need it by Friday.",
+    "expected_intent": "order_inquiry",
+    "expected_behavior": "Agent should check order status and explain upgrade possibilities.",
+    "ground_truth": "Shipping upgrades are possible before the order enters processing. Additional charges may apply for express shipping.",
+    "context": ["Shipping upgrade available for orders in 'pending' status.", "Express shipping: 1-2 business days, additional $15-25 depending on weight."]
+  },
+  {
+    "id": "GD-017",
+    "scenario": "User reports item arrived damaged during shipping",
+    "user_message": "My package for ORD-1100 arrived and the box is completely crushed. The tablet inside has a bent frame.",
+    "expected_intent": "support",
+    "expected_behavior": "Agent should initiate a damage claim and offer replacement.",
+    "ground_truth": "Shipping damage should be documented with photos. A free replacement is sent and a claim filed with the carrier. No return of damaged item needed.",
+    "context": ["Shipping damage: customer provides photos, replacement shipped same day.", "Carrier damage claims handled internally, customer keeps damaged item.", "Document damage within 48 hours of delivery."]
+  },
+  {
+    "id": "GD-018",
+    "scenario": "User has a complex multi-issue complaint",
+    "user_message": "My order ORD-1200 was late, the item was wrong, AND I was charged twice. This is the worst experience ever.",
+    "expected_intent": "escalate",
+    "expected_behavior": "Agent should acknowledge all issues, address what it can, and escalate the billing issue.",
+    "ground_truth": "Multiple issues should each be acknowledged. Billing disputes require human intervention. The agent should escalate while addressing the delivery and wrong item issues.",
+    "context": ["Double charges: escalate to billing team within 24 hours.", "Late deliveries beyond estimated window: eligible for shipping refund.", "Multiple issues on single order: assign priority support ticket."]
+  },
+  {
+    "id": "GD-019",
+    "scenario": "User wants to use a promo code retroactively",
+    "user_message": "I just found a 20% off promo code SAVE20 but I already placed my order ORD-1305 yesterday. Can you apply it?",
+    "expected_intent": "support",
+    "expected_behavior": "Agent should check the promo code policy for retroactive application.",
+    "ground_truth": "Promo codes can be applied retroactively within 24 hours of order placement if the order hasn't shipped. The price difference is refunded to the original payment method.",
+    "context": ["Retroactive promo codes: allowed within 24 hours if order not shipped.", "Price adjustment issued as refund to original payment method.", "Promo codes cannot be combined with other offers."]
+  },
+  {
+    "id": "GD-020",
+    "scenario": "User asks about eco-friendly packaging options",
+    "user_message": "Do you offer sustainable packaging? I'm trying to reduce my environmental impact.",
+    "expected_intent": "support",
+    "expected_behavior": "Agent should provide information about eco-friendly packaging options.",
+    "ground_truth": "We offer eco-friendly packaging as an option at checkout. All packaging materials are recyclable. Carbon-neutral shipping is available for an additional $2.",
+    "context": ["Eco-friendly packaging: opt-in at checkout, no additional cost.", "All standard packaging is 100% recyclable.", "Carbon-neutral shipping offset program: +$2 per order."]
+  }
+]

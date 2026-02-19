@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Details — Dash</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .od-wrap { max-width: 900px; margin: 0 auto; padding: 80px 24px 60px; }
+    .od-back {
+      font-size: 13px; color: var(--text-tertiary); margin-bottom: 20px;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .od-back:hover { color: var(--accent); }
+    .od-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; flex-wrap: wrap; gap: 12px; }
+    .od-top h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-family: 'SF Mono','Menlo',monospace; }
+    .od-badge {
+      display: inline-block; padding: 5px 16px;
+      border-radius: 980px; font-size: 13px; font-weight: 600;
+      text-transform: capitalize;
+    }
+    .s-pending { background: #fff8e1; color: #f57f17; }
+    .s-confirmed { background: #ede7f6; color: #6a1b9a; }
+    .s-shipped { background: #e3f2fd; color: #1565c0; }
+    .s-delivered { background: #e8f8ef; color: #1b9e4b; }
+    .s-cancelled { background: #fce4ec; color: #c62828; }
+    .s-returned { background: #fff3e0; color: #e65100; }
+
+    .od-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 32px; }
+    .od-card {
+      background: var(--bg); border-radius: var(--radius-md);
+      border: 1px solid var(--border-light); padding: 24px;
+    }
+    .od-card h3 {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-tertiary); font-weight: 600; margin-bottom: 16px;
+    }
+    .od-card dl { display: grid; gap: 10px; }
+    .od-card dt { font-size: 12px; color: var(--text-tertiary); }
+    .od-card dd { font-size: 14px; font-weight: 500; }
+
+    .od-items-card { grid-column: 1 / -1; }
+    .od-items-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .od-items-table th {
+      text-align: left; font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-tertiary); font-weight: 600;
+      padding: 8px 0; border-bottom: 1px solid var(--border-light);
+    }
+    .od-items-table td { padding: 12px 0; border-bottom: 1px solid var(--border-light); }
+    .od-items-table tr:last-child td { border-bottom: none; }
+    .od-product-link { color: var(--text-primary); font-weight: 500; }
+    .od-product-link:hover { color: var(--accent); }
+    .od-variant { font-size: 12px; color: var(--text-tertiary); }
+
+    .od-totals { margin-top: 16px; border-top: 1px solid var(--border-light); padding-top: 12px; }
+    .od-total-row { display: flex; justify-content: space-between; font-size: 14px; padding: 4px 0; }
+    .od-total-row.grand { font-size: 18px; font-weight: 700; padding-top: 8px; border-top: 1px solid var(--border-light); margin-top: 8px; }
+
+    .od-timeline { position: relative; padding-left: 28px; }
+    .od-timeline::before {
+      content: ''; position: absolute; left: 8px; top: 4px; bottom: 4px;
+      width: 2px; background: var(--border-light);
+    }
+    .od-timeline-item { position: relative; margin-bottom: 16px; }
+    .od-timeline-item::before {
+      content: ''; position: absolute; left: -24px; top: 4px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--accent); border: 2px solid #fff;
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+    .od-timeline-item.past::before { background: #34c759; box-shadow: 0 0 0 2px #34c759; }
+    .od-timeline-status { font-size: 14px; font-weight: 600; }
+    .od-timeline-detail { font-size: 12px; color: var(--text-tertiary); }
+
+    .od-return-card { background: #fff8e1; border-color: #ffe082; }
+    .od-return-card h3 { color: #e65100; }
+
+    @media (max-width: 768px) {
+      .od-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">dash<span>.</span></a>
+    <div class="nav-links">
+      <a href="/store">Store</a>
+      <a href="/profile">Account</a>
+      <a href="/demo" style="color:var(--accent)">Demo</a>
+    </div>
+  </div>
+</nav>
+
+<div class="od-wrap" id="od-wrap">
+  <a href="/profile" class="od-back">← Back to My Orders</a>
+  <div id="od-content"></div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col"><h4>Shop</h4><a href="/store?category=Electronics">Electronics</a><a href="/store?category=Clothing">Clothing</a></div>
+    <div class="footer-col"><h4>Support</h4><a href="#" onclick="toggleChat();return false">AI Assistant</a><a href="/demo">Test Dashboard</a></div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <a href="https://wa.me/971506086390" target="_blank">WhatsApp +971 50 608 63 90</a>
+      </div>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:memetali159@gmail.com">memetali159@gmail.com</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Dash. All rights reserved.</div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chat-panel"></div>
+
+<script src="/static/app.js"></script>
+<script>
+  const token = localStorage.getItem('dash_token');
+  if (!token) window.location.href = '/login';
+
+  const orderId = window.location.pathname.split('/').pop();
+  document.title = `${orderId} — Dash`;
+
+  async function loadOrder() {
+    const res = await fetch(`/v1/account/orders/${orderId}?token=${token}`);
+    if (!res.ok) {
+      document.getElementById('od-content').innerHTML = '<div style="text-align:center;padding:60px"><h2>Order not found</h2><p><a href="/profile">Back to account</a></p></div>';
+      return;
+    }
+    const o = await res.json();
+
+    const fmtDate = (d) => d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+
+    let shippingHtml = '<p style="color:var(--text-tertiary);font-size:13px">No shipping info yet</p>';
+    if (o.shipping) {
+      const s = o.shipping;
+      const historyHtml = (s.status_history || []).map((h, i) => `
+        <div class="od-timeline-item ${i < (s.status_history.length - 1) ? 'past' : ''}">
+          <div class="od-timeline-status">${h.status}</div>
+          <div class="od-timeline-detail">${h.location || ''} · ${h.date || ''}</div>
+        </div>
+      `).join('');
+
+      shippingHtml = `
+        <dl>
+          <div><dt>Carrier</dt><dd>${s.carrier}</dd></div>
+          <div><dt>Tracking</dt><dd style="font-family:'SF Mono','Menlo',monospace;font-size:12px">${s.tracking_number || '—'}</dd></div>
+          <div><dt>Method</dt><dd style="text-transform:capitalize">${s.method}</dd></div>
+          <div><dt>Status</dt><dd style="text-transform:capitalize;font-weight:600">${s.status}</dd></div>
+          ${s.shipped_date ? `<div><dt>Shipped</dt><dd>${fmtDate(s.shipped_date)}</dd></div>` : ''}
+          ${s.estimated_delivery ? `<div><dt>Est. Delivery</dt><dd>${fmtDate(s.estimated_delivery)}</dd></div>` : ''}
+          ${s.delivered_date ? `<div><dt>Delivered</dt><dd>${fmtDate(s.delivered_date)}</dd></div>` : ''}
+          ${s.current_location ? `<div><dt>Current Location</dt><dd>${s.current_location}</dd></div>` : ''}
+        </dl>
+        ${historyHtml ? `<div style="margin-top:20px"><h4 style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-tertiary);margin-bottom:12px;font-weight:600">Tracking Timeline</h4><div class="od-timeline">${historyHtml}</div></div>` : ''}
+      `;
+    }
+
+    let paymentHtml = '<p style="color:var(--text-tertiary);font-size:13px">No payment info</p>';
+    if (o.payment) {
+      const p = o.payment;
+      paymentHtml = `
+        <dl>
+          <div><dt>Method</dt><dd style="text-transform:capitalize">${p.method}</dd></div>
+          ${p.card_brand ? `<div><dt>Card</dt><dd>${p.card_brand} ••••${p.last_four}</dd></div>` : ''}
+          <div><dt>Amount</dt><dd>$${p.amount.toFixed(2)} ${p.currency}</dd></div>
+          <div><dt>Status</dt><dd style="text-transform:capitalize;font-weight:600">${p.status}</dd></div>
+          <div><dt>Transaction</dt><dd style="font-family:'SF Mono','Menlo',monospace;font-size:11px">${p.transaction_id}</dd></div>
+          ${p.billing_name ? `<div><dt>Billing Name</dt><dd>${p.billing_name}</dd></div>` : ''}
+        </dl>
+      `;
+    }
+
+    let returnsHtml = '';
+    if (o.returns && o.returns.length) {
+      returnsHtml = o.returns.map(r => `
+        <div class="od-card od-return-card" style="grid-column:1/-1">
+          <h3>Return / Refund</h3>
+          <dl>
+            <div><dt>Reason</dt><dd>${r.reason}</dd></div>
+            <div><dt>Status</dt><dd style="text-transform:capitalize;font-weight:600">${r.status}</dd></div>
+            <div><dt>Refund Amount</dt><dd>$${r.refund_amount.toFixed(2)}</dd></div>
+            ${r.refund_method ? `<div><dt>Refund Method</dt><dd style="text-transform:capitalize">${r.refund_method}</dd></div>` : ''}
+            ${r.return_tracking ? `<div><dt>Return Tracking</dt><dd style="font-family:'SF Mono','Menlo',monospace;font-size:12px">${r.return_tracking}</dd></div>` : ''}
+            <div><dt>Requested</dt><dd>${fmtDate(r.created_at)}</dd></div>
+          </dl>
+        </div>
+      `).join('');
+    }
+
+    const addrHtml = (addr) => {
+      if (!addr) return '—';
+      if (typeof addr === 'string') return addr;
+      return `${addr.line1 || ''}${addr.line2 ? ', ' + addr.line2 : ''}<br>${addr.city || ''}, ${addr.state || ''} ${addr.zip || ''}`;
+    };
+
+    document.getElementById('od-content').innerHTML = `
+      <div class="od-top">
+        <h1>${o.order_id}</h1>
+        <span class="od-badge s-${o.status}">${o.status}</span>
+      </div>
+
+      <div class="od-grid">
+        <div class="od-card">
+          <h3>Order Info</h3>
+          <dl>
+            <div><dt>Placed</dt><dd>${fmtDate(o.created_at)}</dd></div>
+            <div><dt>Last Updated</dt><dd>${fmtDate(o.updated_at)}</dd></div>
+            ${o.promo_code ? `<div><dt>Promo Code</dt><dd>${o.promo_code}</dd></div>` : ''}
+            ${o.notes ? `<div><dt>Notes</dt><dd>${o.notes}</dd></div>` : ''}
+          </dl>
+        </div>
+
+        <div class="od-card">
+          <h3>Shipping Address</h3>
+          <dd style="font-size:14px;line-height:1.6">${addrHtml(o.shipping_address)}</dd>
+        </div>
+
+        <div class="od-card">
+          <h3>Shipping & Tracking</h3>
+          ${shippingHtml}
+        </div>
+
+        <div class="od-card">
+          <h3>Payment</h3>
+          ${paymentHtml}
+        </div>
+
+        ${returnsHtml}
+
+        <div class="od-card od-items-card">
+          <h3>Items (${o.items.length})</h3>
+          <table class="od-items-table">
+            <thead><tr><th>Product</th><th>Qty</th><th>Unit Price</th><th style="text-align:right">Total</th></tr></thead>
+            <tbody>
+              ${o.items.map(i => `
+                <tr>
+                  <td>
+                    <a class="od-product-link" href="/product/${i.product_id}">${i.product_name}</a>
+                    ${i.selected_color || i.selected_size ? `<div class="od-variant">${[i.selected_color, i.selected_size].filter(Boolean).join(' / ')}</div>` : ''}
+                  </td>
+                  <td>${i.quantity}</td>
+                  <td>$${i.unit_price.toFixed(2)}</td>
+                  <td style="text-align:right">$${i.total_price.toFixed(2)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          <div class="od-totals">
+            <div class="od-total-row"><span>Subtotal</span><span>$${o.subtotal.toFixed(2)}</span></div>
+            ${o.discount_amount ? `<div class="od-total-row"><span>Discount</span><span>-$${o.discount_amount.toFixed(2)}</span></div>` : ''}
+            <div class="od-total-row"><span>Tax</span><span>$${o.tax_amount.toFixed(2)}</span></div>
+            <div class="od-total-row"><span>Shipping</span><span>${o.shipping_cost ? '$' + o.shipping_cost.toFixed(2) : 'Free'}</span></div>
+            <div class="od-total-row grand"><span>Total</span><span>$${o.total_amount.toFixed(2)}</span></div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  loadOrder();
+</script>
+
+</body>
+</html>

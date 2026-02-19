@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account — Dash</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <style>
+    .profile-wrap {
+      max-width: var(--max-width); margin: 0 auto;
+      padding: 80px 24px 60px;
+      display: grid; grid-template-columns: 320px 1fr; gap: 48px;
+      align-items: start;
+    }
+    /* sidebar */
+    .profile-sidebar {
+      background: var(--bg); border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);
+      overflow: hidden; position: sticky; top: 72px;
+    }
+    .profile-header {
+      padding: 32px 24px 24px; text-align: center;
+      background: linear-gradient(135deg, var(--bg-secondary), var(--bg-tertiary));
+    }
+    .profile-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), #40c4ff);
+      display: grid; place-items: center; margin: 0 auto 12px;
+      color: #fff; font-size: 28px; font-weight: 700;
+    }
+    .profile-header h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .profile-header p { font-size: 13px; color: var(--text-tertiary); }
+    .profile-stats {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      border-top: 1px solid var(--border-light);
+    }
+    .profile-stat {
+      padding: 16px; text-align: center;
+      border-right: 1px solid var(--border-light);
+    }
+    .profile-stat:last-child { border-right: none; }
+    .profile-stat .val { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+    .profile-stat .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-tertiary); font-weight: 600; }
+    .profile-details { padding: 20px 24px; }
+    .profile-details dl { display: grid; gap: 12px; }
+    .profile-details dt {
+      font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--text-tertiary); font-weight: 600;
+    }
+    .profile-details dd { font-size: 14px; margin-bottom: 4px; }
+    .tier-badge {
+      display: inline-block; padding: 3px 12px;
+      border-radius: 980px; font-size: 11px; font-weight: 700;
+      letter-spacing: 0.04em; text-transform: uppercase;
+    }
+    .tier-bronze { background: rgba(109,76,65,0.15); color: #a1887f; }
+    .tier-silver { background: rgba(84,110,122,0.15); color: #90a4ae; }
+    .tier-gold { background: rgba(249,168,37,0.15); color: #fdd835; }
+    .tier-platinum { background: rgba(123,31,162,0.15); color: #ce93d8; }
+    .logout-btn {
+      display: block; width: calc(100% - 48px);
+      margin: 8px 24px 20px; padding: 10px;
+      background: none; border: 1.5px solid #ff3b30;
+      border-radius: 10px; color: #ff3b30;
+      font-size: 13px; font-weight: 600;
+      font-family: inherit; cursor: pointer;
+      transition: all var(--transition);
+    }
+    .logout-btn:hover { background: rgba(255,59,48,0.1); }
+    /* orders */
+    .orders-section h2 {
+      font-size: 24px; font-weight: 700;
+      letter-spacing: -0.02em; margin-bottom: 20px;
+    }
+    .order-card {
+      background: var(--bg); border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      padding: 20px 24px; margin-bottom: 12px;
+      transition: all var(--transition);
+      cursor: pointer; display: block; color: inherit;
+    }
+    .order-card:hover { border-color: var(--accent); box-shadow: var(--shadow-md); color: inherit; }
+    .order-card-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .order-card-id { font-size: 15px; font-weight: 600; font-family: 'SF Mono','Menlo', monospace; }
+    .order-badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 980px; font-size: 11px; font-weight: 600;
+    }
+    .s-pending { background: rgba(245,127,23,0.12); color: #ffa726; }
+    .s-confirmed { background: rgba(106,27,154,0.12); color: #ab47bc; }
+    .s-shipped { background: rgba(21,101,192,0.12); color: #42a5f5; }
+    .s-delivered { background: rgba(27,158,75,0.12); color: #34c759; }
+    .s-cancelled { background: rgba(198,40,40,0.12); color: #ef5350; }
+    .s-returned { background: rgba(230,81,0,0.12); color: #ff7043; }
+    .order-card-items { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+    .order-card-bottom {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--text-tertiary);
+    }
+    .order-card-total { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+    .orders-empty {
+      text-align: center; padding: 60px 20px;
+      color: var(--text-tertiary);
+    }
+    .orders-empty svg { margin-bottom: 12px; }
+    @media (max-width: 768px) {
+      .profile-wrap { grid-template-columns: 1fr; }
+      .profile-sidebar { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="/" class="nav-logo">dash<span>.</span></a>
+    <div class="nav-links">
+      <a href="/store">Store</a>
+      <a href="/store?category=Electronics">Electronics</a>
+      <a href="/profile" class="active">Account</a>
+      <a href="/demo" style="color:var(--accent)">Demo</a>
+    </div>
+  </div>
+</nav>
+
+<div class="profile-wrap" id="profile-wrap">
+  <div class="profile-sidebar" id="sidebar"></div>
+  <div class="orders-section" id="orders-section">
+    <div style="display:flex;gap:16px;margin-bottom:24px;flex-wrap:wrap">
+      <a href="/wishlist" class="btn btn-secondary btn-sm">♡ Wishlist</a>
+      <a href="/cart" class="btn btn-secondary btn-sm">🛒 Cart</a>
+    </div>
+
+    <!-- Activity Feed -->
+    <h2 style="font-size:20px;margin-bottom:12px">Activity</h2>
+    <div id="activity-feed" style="margin-bottom:32px"></div>
+
+    <h2>My Orders</h2>
+    <div id="orders-list"></div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-col"><h4>Shop</h4><a href="/store?category=Electronics">Electronics</a><a href="/store?category=Clothing">Clothing</a><a href="/store?category=Home+%26+Kitchen">Home & Kitchen</a></div>
+    <div class="footer-col"><h4>Support</h4><a href="#" onclick="toggleChat();return false">AI Assistant</a><a href="/demo">Test Dashboard</a><a href="#">Shipping Info</a></div>
+    <div class="footer-col">
+      <h4>Contact Us</h4>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <a href="https://wa.me/971506086390" target="_blank">WhatsApp +971 50 608 63 90</a>
+      </div>
+      <div class="footer-support-item">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <a href="mailto:memetali159@gmail.com">memetali159@gmail.com</a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 Dash. All rights reserved.</div>
+</footer>
+
+<!-- CHAT WIDGET -->
+<button class="chat-fab" id="chat-fab" onclick="toggleChat()">💬</button>
+<div class="chat-panel" id="chat-panel"></div>
+
+<script src="/static/app.js"></script>
+<script>
+  const token = localStorage.getItem('dash_token');
+  if (!token) window.location.href = '/login';
+
+  async function loadProfile() {
+    try {
+      const res = await fetch(`/v1/auth/me?token=${token}`);
+      if (!res.ok) throw new Error('Session expired');
+      const c = await res.json();
+
+      const initials = (c.first_name[0] + c.last_name[0]).toUpperCase();
+
+      document.getElementById('sidebar').innerHTML = `
+        <div class="profile-header">
+          <div class="profile-avatar">${initials}</div>
+          <h2>${c.first_name} ${c.last_name}</h2>
+          <p>${c.email}</p>
+          <div style="margin-top:8px"><span class="tier-badge tier-${c.membership_tier}">${c.membership_tier}</span></div>
+        </div>
+        <div class="profile-stats">
+          <div class="profile-stat"><div class="val">${c.order_count}</div><div class="lbl">Orders</div></div>
+          <div class="profile-stat"><div class="val">${c.loyalty_points.toLocaleString()}</div><div class="lbl">Points</div></div>
+          <div class="profile-stat"><div class="val">$${c.total_spent.toFixed(0)}</div><div class="lbl">Spent</div></div>
+        </div>
+        <div class="profile-details">
+          <dl>
+            <div><dt>Phone</dt><dd>${c.phone || '—'}</dd></div>
+            <div><dt>Address</dt><dd>${c.address_line1}${c.address_line2 ? ', ' + c.address_line2 : ''}<br>${c.city}, ${c.state} ${c.zip_code}</dd></div>
+            <div><dt>Member Since</dt><dd>Customer ${c.customer_id}</dd></div>
+          </dl>
+        </div>
+        <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+      `;
+
+      // Update the USER_ID in app.js chat context
+      window.USER_ID = c.customer_id;
+    } catch (err) {
+      localStorage.removeItem('dash_token');
+      window.location.href = '/login';
+    }
+  }
+
+  async function loadOrders() {
+    const res = await fetch(`/v1/account/orders?token=${token}`);
+    const data = await res.json();
+
+    if (!data.orders.length) {
+      document.getElementById('orders-list').innerHTML = `
+        <div class="orders-empty">
+          <div style="font-size:48px;margin-bottom:8px">📦</div>
+          <p>No orders yet</p>
+        </div>`;
+      return;
+    }
+
+    document.getElementById('orders-list').innerHTML = data.orders.map(o => `
+      <a class="order-card" href="/order/${o.order_id}">
+        <div class="order-card-top">
+          <span class="order-card-id">${o.order_id}</span>
+          <span class="order-badge s-${o.status}">${o.status.charAt(0).toUpperCase() + o.status.slice(1)}</span>
+        </div>
+        <div class="order-card-items">
+          ${o.items_preview.map(i => `${i.name} × ${i.qty}`).join(' · ')}
+          ${o.item_count > 3 ? ` + ${o.item_count - 3} more` : ''}
+        </div>
+        <div class="order-card-bottom">
+          <span>${new Date(o.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+          <span class="order-card-total">$${o.total_amount.toFixed(2)}</span>
+        </div>
+      </a>
+    `).join('');
+  }
+
+  function doLogout() {
+    fetch(`/v1/auth/logout?token=${token}`, { method: 'POST' });
+    localStorage.removeItem('dash_token');
+    localStorage.removeItem('dash_customer_id');
+    localStorage.removeItem('dash_name');
+    localStorage.removeItem('dash_email');
+    window.location.href = '/login';
+  }
+
+  async function loadActivity() {
+    try {
+      const res = await fetch(`/v1/notifications?token=${token}&limit=8`);
+      const data = await res.json();
+      const feed = document.getElementById('activity-feed');
+      if (!data.notifications.length) {
+        feed.innerHTML = '<p style="font-size:13px;color:var(--text-tertiary)">No activity yet.</p>';
+        return;
+      }
+      feed.innerHTML = data.notifications.map(n => `
+        <div style="padding:10px 0;border-bottom:1px solid var(--border-light);cursor:pointer" onclick="${n.reference_id ? `window.location='/order/${n.reference_id}'` : ''}">
+          <div style="font-size:13px;font-weight:600">${escapeHtml(n.title)}</div>
+          <div style="font-size:12px;color:var(--text-secondary)">${escapeHtml(n.body || '')}</div>
+          <div style="font-size:11px;color:var(--text-tertiary);margin-top:2px">${timeAgo(n.created_at)}</div>
+        </div>
+      `).join('');
+    } catch {}
+  }
+
+  function timeAgo(dateStr) {
+    const d = new Date(dateStr);
+    const diff = Math.floor((Date.now() - d.getTime()) / 1000);
+    if (diff < 60) return 'Just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
+  }
+
+  loadProfile();
+  loadOrders();
+  loadActivity();
+</script>
+
+</body>
+</html>
